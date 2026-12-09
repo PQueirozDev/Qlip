@@ -34,6 +34,8 @@ public:
         std::function<void()> onExitRequested;
         // Outra instância foi aberta (atalho do Qlip): mostrar o painel, via kShowPanelMessageName.
         std::function<void()> onShowPanelRequested;
+        // Evento do verificador de atualizações (consulta ou download terminou), vindo da thread dele.
+        std::function<void()> onUpdateEvent;
     };
 
     static constexpr wchar_t kShowPanelMessageName[] = L"Qlip.ShowPanel";
@@ -45,6 +47,7 @@ public:
 
     // Mensagem postada por outras threads para avisar a UI sobre a gravação.
     static constexpr UINT kMsgRecordingEvent = WM_APP + 2;
+    static constexpr UINT kMsgUpdateEvent = WM_APP + 3;
 
     explicit MainWindow(Callbacks callbacks);
     ~MainWindow();
@@ -62,6 +65,7 @@ public:
     // Liga/desliga a atualização de 1 s (cronômetro e buffer do replay).
     void setTicking(bool ticking);
     void postRecordingEvent();
+    void postUpdateEvent();
 
     HWND handle() const { return hwnd_; }
 

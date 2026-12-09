@@ -65,6 +65,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\Qlip.exe"; Description: "Abrir o Qlip agora (Alt+P abre o painel)"; Flags: nowait postinstall skipifsilent
+; Atualização feita pelo próprio app (instalação silenciosa): reabre o Qlip em segundo plano, com o aviso de versão nova.
+Filename: "{app}\Qlip.exe"; Parameters: "--background --updated"; Flags: nowait; Check: WizardSilent
 
 [Code]
 // Fecha o Qlip que está aberto do jeito normal (como "Sair" na bandeja): a gravação em andamento é finalizada.

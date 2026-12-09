@@ -37,6 +37,15 @@ struct Settings {
 
     // Sistema
     bool startWithWindows = false;
+
+    // Avisos ao ligar o replay, salvar clipes e gravar. Falhas aparecem sempre, mesmo com os avisos desligados.
+    bool noticeToast = true;       // aviso rápido no canto da tela (fica fora das gravações)
+    bool noticeSound = true;       // som curto a cada ação
+    bool noticeWindows = true;     // notificação do Windows ao salvar clipes e gravações (clicar mostra o arquivo)
+
+    // Atualizações (GitHub Releases)
+    bool checkUpdates = true;      // procura versão nova ao abrir o app e a cada 6 h
+    std::wstring skippedVersion;   // versão que o usuário pediu para pular (não é oferecida de novo sozinha)
 };
 
 // Partes de um atalho salvo em Settings.

@@ -22,8 +22,23 @@ enquanto um jogo roda. Alternativa minimalista ao OBS e ao ShadowPlay. Open sour
   cima do jogo, como o Alt+Z do app da NVIDIA, com replay, salvar clipe, gravar, biblioteca e configurações.
   Escurece só o monitor do jogo, devolve o foco ao fechar (Esc ou Alt+P) e não aparece nas gravações nem nos clipes.
   Abrir o Qlip pelo atalho ou clicar no ícone da bandeja também abre o painel; iniciando com o Windows, ele abre em
-  silêncio. Avisos rápidos ("Clipe salvo", "Replay ligado") aparecem no canto da tela, também fora das gravações.
-  Funciona com jogos em janela ou tela cheia sem borda.
+  silêncio. Funciona com jogos em janela ou tela cheia sem borda.
+- **Avisos** (cada um pode ser desligado nas configurações):
+  - no canto da tela ("Replay ligado", "Clipe salvo" com o nome do arquivo), por cima do jogo e fora das gravações;
+  - um som curto para cada ação (replay ligado/desligado, clipe salvo, gravar/parar, erro), útil em tela cheia
+    exclusiva, onde o aviso do canto não aparece;
+  - notificação do Windows ao salvar um clipe ou uma gravação: fica na central de notificações, e clicar nela mostra
+    o arquivo na pasta.
+
+  Falhas (gravação interrompida, replay que não liga, atalho em uso) sempre aparecem, como aviso e notificação, em vez
+  de caixas de mensagem que tiravam o foco do jogo.
+- **Atualizações**: ao abrir, o Qlip consulta a última versão publicada no GitHub e, se houver uma nova, mostra uma
+  janela com as novidades e as opções "Atualizar agora", "Depois" e "Pular esta versão". "Atualizar agora" baixa o
+  `Qlip-Setup.exe` da release, confere o SHA-256 publicado pelo GitHub, fecha o Qlip, instala em silêncio e o abre de
+  novo. Com um jogo em tela cheia na frente, em vez da janela vem uma notificação (clicar nela abre a janela). A
+  consulta se repete a cada 6 h e também pode ser feita em "Procurar atualizações" no menu da bandeja. Na versão
+  portátil, o botão abre a página da release. Pode ser desligado em "Procurar atualizações" nas configurações; o app
+  só fala com o GitHub e não envia nenhum dado seu.
 - **Biblioteca**: lista gravações e clipes (duração, tamanho, data); abrir, mostrar na pasta, excluir (para a lixeira).
 - **Configurações**: pastas, FPS e qualidade separados para gravação e clipe (escolhidos em listas suspensas),
   atalhos personalizáveis com Ctrl/Alt/Shift,
@@ -56,6 +71,10 @@ Alternativa sem MinGW: `pwsh scripts/fetch-ffmpeg.ps1` baixa a build completa pr
 o script de distribuição recusa essa build).
 
 O executável fica em `build\Release\Qlip.exe`, com as DLLs do FFmpeg copiadas ao lado (ver `THIRD_PARTY.md`).
+
+**Publicar uma versão**: suba o número em `project(Qlip VERSION ...)` no `CMakeLists.txt`, gere a distribuição e crie
+a release `vX.Y.Z` no GitHub com `Qlip-Setup.exe` e `Qlip-win64.zip` (o texto da release aparece como "Novidades"
+na janela de atualização). O app só oferece a atualização quando a release existe com o `Qlip-Setup.exe`.
 
 **Distribuição**: `pwsh scripts/build-release.ps1` gera `dist\Qlip-portable` (exe + 3 DLLs do FFmpeg + licenças),
 `dist\Qlip-win64.zip` e o instalador `dist\Qlip-Setup.exe` (requer Inno Setup 6; script em `installer\Qlip.iss`).
@@ -132,7 +151,15 @@ Outros pontos medidos:
 - Configurações de versões anteriores (pasta `%APPDATA%\QClip`) são movidas para `%APPDATA%\Qlip` na primeira execução.
 - O painel no jogo não abre por cima de jogos em tela cheia **exclusiva**: o Windows minimiza o jogo ao trocar o
   foco. Use tela cheia sem borda (padrão na maioria dos jogos atuais). Não foi testado com um jogo real.
-- O instalador e o executável não são assinados; o SmartScreen pode avisar na primeira execução.
+- O som dos avisos sai pelo dispositivo de reprodução padrão: com "Som do jogo (sistema)" ligado, ele entra na
+  gravação e no buffer do replay (o som do clipe salvo toca depois que o arquivo fica pronto, então não entra nele,
+  só no próximo). Desligue "Tocar um som" se isso incomodar.
+- A notificação do Windows não pode ser excluída da captura: gravando a tela inteira fora de um jogo, ela aparece
+  no vídeo. Durante jogos, o "Não perturbe" automático do Windows costuma guardá-la direto na central.
+- O instalador e o executável não são assinados; o SmartScreen pode avisar na primeira execução. A atualização
+  automática confere o hash do instalador com o publicado na release, mas não uma assinatura digital.
+- A atualização automática vale a partir da 0.5.0: quem usa uma versão anterior precisa instalar a 0.5.0 uma vez
+  pelo site.
 
 ## Licença
 

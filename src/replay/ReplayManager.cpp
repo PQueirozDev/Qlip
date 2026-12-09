@@ -82,7 +82,7 @@ bool ReplayManager::saveClip(const std::filesystem::path& folder, std::wstring* 
         if (error) *error = message;
         return false;
     };
-    if (!isActive()) return fail(L"O replay está desligado. Pressione F10 para ligar.");
+    if (!isActive()) return fail(L"O replay está desligado.");
     if (saving_) return fail(L"Aguarde o clipe anterior terminar de salvar.");
 
     // Cópia dos pacotes na thread da UI: rápida (só clones de pacotes já codificados).

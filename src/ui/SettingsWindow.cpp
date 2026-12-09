@@ -10,6 +10,7 @@
 #include "audio/AudioDevices.h"
 #include "capture/Monitors.h"
 #include "ui/Dropdown.h"
+#include "ui/SoundCues.h"
 #include "ui/Theme.h"
 #include "utils/Logger.h"
 
@@ -23,14 +24,18 @@ constexpr UINT_PTR kIdCancel = 2004;
 constexpr UINT_PTR kIdGameAudio = 2010;
 constexpr UINT_PTR kIdMicAudio = 2011;
 constexpr UINT_PTR kIdStartup = 2012;
+constexpr UINT_PTR kIdNoticeToast = 2013;
+constexpr UINT_PTR kIdNoticeSound = 2014;
+constexpr UINT_PTR kIdNoticeWindows = 2015;
+constexpr UINT_PTR kIdUpdates = 2016;
 constexpr UINT_PTR kIdHotkeyBase = 2020;  // 2020, 2021, 2022
 constexpr UINT_PTR kIdValueLabel = 3001;  // valor dos volumes: texto claro; os demais rótulos são discretos
 
 constexpr COLORREF kInput = theme::kInput;
 
-// Layout em pixels. Duas colunas de cards, atalhos em faixa horizontal e rodapé.
+// Layout em pixels. Duas colunas de cards, atalhos e avisos em faixas horizontais e rodapé.
 constexpr int kClientWidth = 656;
-constexpr int kClientHeight = 568;
+constexpr int kClientHeight = 656;
 constexpr int kRowHeight = 36;
 constexpr int kPad = 16;
 constexpr RECT kFoldersCard{20, 20, 320, 172};
@@ -38,9 +43,16 @@ constexpr RECT kRecordCard{20, 184, 320, 408};
 constexpr RECT kReplayCard{336, 20, 636, 186};
 constexpr RECT kAudioCard{336, 198, 636, 410};
 constexpr RECT kHotkeysCard{20, 422, 636, 504};
-constexpr RECT kStartupRect{20, 520, 280, 548};
-constexpr RECT kSaveRect{476, 516, 636, 552};
-constexpr RECT kCancelRect{326, 516, 466, 552};
+constexpr RECT kNoticesCard{20, 516, 636, 592};
+constexpr RECT kStartupRect{20, 608, 190, 636};
+constexpr RECT kUpdatesRect{200, 608, 376, 636};
+constexpr RECT kSaveRect{516, 604, 636, 640};
+constexpr RECT kCancelRect{386, 604, 506, 640};
+
+bool isCheckboxId(UINT_PTR id) {
+    return id == kIdGameAudio || id == kIdMicAudio || id == kIdStartup || id == kIdNoticeToast || id == kIdNoticeSound ||
+           id == kIdNoticeWindows || id == kIdUpdates;
+}
 
 RECT inset(const RECT& card, int x, int y, int width, int height) {
     return RECT{card.left + x, card.top + y, card.left + x + width, card.top + y + height};
@@ -276,8 +288,20 @@ void SettingsWindow::buildControls(HWND parent) {
         hotkeyButtons_[i] = makeOwnerButton(parent, instance_, L"", inset(kHotkeysCard, x, 50, kHotkeyWidth, 26), kIdHotkeyBase + i);
     }
 
+    // Card "Avisos": o que acontece ao ligar o replay, salvar um clipe ou gravar.
+    makeLabel(parent, instance_, L"AVISOS  ·  ao ligar o replay, salvar clipes e gravar (falhas aparecem sempre)",
+              inset(kNoticesCard, kPad, 10, 560, 18));
+    constexpr int kNoticeWidth = 184;  // 3 colunas com 16 px entre elas
+    noticeToastCheck_ = makeOwnerButton(parent, instance_, L"Aviso no canto da tela", inset(kNoticesCard, kPad, 38, kNoticeWidth, 24),
+                                        kIdNoticeToast);
+    noticeSoundCheck_ = makeOwnerButton(parent, instance_, L"Tocar um som", inset(kNoticesCard, kPad + kNoticeWidth + 16, 38, kNoticeWidth, 24),
+                                        kIdNoticeSound);
+    noticeWindowsCheck_ = makeOwnerButton(parent, instance_, L"Notificação do Windows",
+                                          inset(kNoticesCard, kPad + 2 * (kNoticeWidth + 16), 38, kNoticeWidth, 24), kIdNoticeWindows);
+
     // Inicialização com o Windows e botões de ação.
     startupCheck_ = makeOwnerButton(parent, instance_, L"Iniciar com o Windows", kStartupRect, kIdStartup);
+    updatesCheck_ = makeOwnerButton(parent, instance_, L"Procurar atualizações", kUpdatesRect, kIdUpdates);
     makeOwnerButton(parent, instance_, L"Cancelar", kCancelRect, kIdCancel);
     makeOwnerButton(parent, instance_, L"Salvar", kSaveRect, kIdSave);
 
@@ -308,6 +332,10 @@ void SettingsWindow::loadValues(const Settings& settings) {
     setCheck(gameAudioCheck_, settings.recordGameAudio);
     setCheck(micAudioCheck_, settings.recordMicAudio);
     setCheck(startupCheck_, settings.startWithWindows);
+    setCheck(noticeToastCheck_, settings.noticeToast);
+    setCheck(noticeSoundCheck_, settings.noticeSound);
+    setCheck(noticeWindowsCheck_, settings.noticeWindows);
+    setCheck(updatesCheck_, settings.checkUpdates);
     SendMessageW(gameVolume_, TBM_SETPOS, TRUE, settings.gameVolume);
     SendMessageW(micVolume_, TBM_SETPOS, TRUE, settings.micVolume);
     updateVolumeLabel(gameVolume_, gameVolumeLabel_);
@@ -387,6 +415,10 @@ Settings SettingsWindow::readValues() const {
     settings.recordGameAudio = isChecked(gameAudioCheck_);
     settings.recordMicAudio = isChecked(micAudioCheck_);
     settings.startWithWindows = isChecked(startupCheck_);
+    settings.noticeToast = isChecked(noticeToastCheck_);
+    settings.noticeSound = isChecked(noticeSoundCheck_);
+    settings.noticeWindows = isChecked(noticeWindowsCheck_);
+    settings.checkUpdates = isChecked(updatesCheck_);
     settings.gameVolume = static_cast<int>(SendMessageW(gameVolume_, TBM_GETPOS, 0, 0));
     settings.micVolume = static_cast<int>(SendMessageW(micVolume_, TBM_GETPOS, 0, 0));
     settings.hotkeyRecord = hotkeys_[0];
@@ -467,7 +499,7 @@ bool SettingsWindow::isChecked(HWND checkbox) const {
 
 void SettingsWindow::drawBackground(HDC dc, const RECT& client) const {
     FillRect(dc, &client, backgroundBrush_);
-    for (const RECT& card : {kFoldersCard, kRecordCard, kReplayCard, kAudioCard, kHotkeysCard}) {
+    for (const RECT& card : {kFoldersCard, kRecordCard, kReplayCard, kAudioCard, kHotkeysCard, kNoticesCard}) {
         theme::fillRoundRect(dc, card, 12, theme::kSurface, theme::kBorder);
     }
 }
@@ -505,8 +537,8 @@ void SettingsWindow::drawSelector(const DRAWITEMSTRUCT& item) {
 
 void SettingsWindow::drawCheckbox(const DRAWITEMSTRUCT& item) const {
     RECT rect = item.rcItem;
-    // A caixa de inicialização fica fora dos cards: usa o fundo da janela.
-    FillRect(item.hDC, &rect, item.CtlID == kIdStartup ? backgroundBrush_ : cardBrush_);
+    // As caixas do rodapé ficam fora dos cards: usam o fundo da janela.
+    FillRect(item.hDC, &rect, item.CtlID == kIdStartup || item.CtlID == kIdUpdates ? backgroundBrush_ : cardBrush_);
     const bool checked = isChecked(item.hwndItem);
 
     const int size = 18;
@@ -591,7 +623,17 @@ LRESULT SettingsWindow::handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
                 case kIdGameAudio:
                 case kIdMicAudio:
                 case kIdStartup:
+                case kIdNoticeToast:
+                case kIdNoticeWindows:
+                case kIdUpdates:
                     if (HIWORD(wParam) == BN_CLICKED) toggleCheck(reinterpret_cast<HWND>(lParam));
+                    return 0;
+                case kIdNoticeSound:
+                    if (HIWORD(wParam) == BN_CLICKED) {
+                        toggleCheck(noticeSoundCheck_);
+                        // Ao ligar, toca o som do clipe salvo como amostra.
+                        if (isChecked(noticeSoundCheck_)) sounds::play(sounds::Cue::ClipSaved);
+                    }
                     return 0;
                 case kIdCancel:
                     endKeyCapture(false, 0);
@@ -676,7 +718,7 @@ LRESULT SettingsWindow::handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
             if (item->CtlType == ODT_BUTTON) {
                 if (selectors_.count(item->hwndItem)) {
                     drawSelector(*item);
-                } else if (item->CtlID == kIdGameAudio || item->CtlID == kIdMicAudio || item->CtlID == kIdStartup) {
+                } else if (isCheckboxId(item->CtlID)) {
                     drawCheckbox(*item);
                 } else {
                     drawButton(*item);

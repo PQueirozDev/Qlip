@@ -1,0 +1,9 @@
+// Gerado pelo CMake a partir de project(Qlip VERSION ...). Não edite o version.h gerado.
+// Guarda clássica em vez de #pragma once: o arquivo também é lido pelo compilador de recursos (Qlip.rc).
+#ifndef QLIP_VERSION_H
+#define QLIP_VERSION_H
+
+#define QLIP_VERSION_RC @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+#define QLIP_VERSION_STR "@PROJECT_VERSION@"
+
+#endif

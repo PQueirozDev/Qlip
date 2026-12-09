@@ -9,9 +9,9 @@ namespace {
 
 constexpr wchar_t kToastClass[] = L"QlipToast";
 constexpr UINT_PTR kHideTimer = 1;
-constexpr UINT kVisibleMs = 2800;
 constexpr int kWidth = 340;
 constexpr int kHeight = 52;
+constexpr int kHeightWithDetail = 64;
 constexpr int kMargin = 24;
 
 #ifndef WDA_EXCLUDEFROMCAPTURE
@@ -25,6 +25,7 @@ ToastWindow::ToastWindow(HINSTANCE instance) : instance_(instance) {}
 ToastWindow::~ToastWindow() {
     if (hwnd_) DestroyWindow(hwnd_);
     if (font_) DeleteObject(font_);
+    if (detailFont_) DeleteObject(detailFont_);
 }
 
 bool ToastWindow::ensureWindow() {
@@ -48,9 +49,10 @@ bool ToastWindow::ensureWindow() {
     return true;
 }
 
-void ToastWindow::show(const std::wstring& text, COLORREF dot) {
+void ToastWindow::show(const std::wstring& text, const std::wstring& detail, COLORREF dot, UINT durationMs) {
     if (!ensureWindow()) return;
     text_ = text;
+    detail_ = detail;
     dot_ = dot;
 
     // Canto superior direito do monitor do jogo (janela em primeiro plano).
@@ -62,16 +64,19 @@ void ToastWindow::show(const std::wstring& text, COLORREF dot) {
     dpi_ = SUCCEEDED(GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)) ? static_cast<int>(dpiX) : 96;
     if (fontDpi_ != dpi_) {
         if (font_) DeleteObject(font_);
+        if (detailFont_) DeleteObject(detailFont_);
         font_ = theme::createFont(px(14), FW_SEMIBOLD);
+        detailFont_ = theme::createFont(px(12));
         fontDpi_ = dpi_;
     }
 
     const RECT& m = info.rcMonitor;
     const int width = px(kWidth);
-    SetWindowPos(hwnd_, HWND_TOPMOST, m.right - width - px(kMargin), m.top + px(kMargin), width, px(kHeight),
+    const int height = px(detail_.empty() ? kHeight : kHeightWithDetail);
+    SetWindowPos(hwnd_, HWND_TOPMOST, m.right - width - px(kMargin), m.top + px(kMargin), width, height,
                  SWP_NOACTIVATE | SWP_SHOWWINDOW);
     InvalidateRect(hwnd_, nullptr, FALSE);
-    SetTimer(hwnd_, kHideTimer, kVisibleMs, nullptr);
+    SetTimer(hwnd_, kHideTimer, durationMs, nullptr);
 }
 
 void ToastWindow::hide() {
@@ -102,8 +107,20 @@ void ToastWindow::paint(HDC target) {
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, theme::kText);
     HGDIOBJ oldFont = SelectObject(dc, font_);
-    RECT text{px(62), 0, client.right - px(14), client.bottom};
-    DrawTextW(dc, text_.c_str(), -1, &text, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    constexpr UINT kLine = DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX;
+    if (detail_.empty()) {
+        RECT text{px(62), 0, client.right - px(14), client.bottom};
+        DrawTextW(dc, text_.c_str(), -1, &text, kLine);
+    } else {
+        // Duas linhas centralizadas juntas: título (claro) e detalhe (discreto).
+        const int top = (client.bottom - px(36)) / 2;
+        RECT title{px(62), top, client.right - px(14), top + px(19)};
+        DrawTextW(dc, text_.c_str(), -1, &title, kLine);
+        SelectObject(dc, detailFont_);
+        SetTextColor(dc, theme::kTextMuted);
+        RECT detail{px(62), top + px(20), client.right - px(14), top + px(36)};
+        DrawTextW(dc, detail_.c_str(), -1, &detail, kLine);
+    }
     SelectObject(dc, oldFont);
 
     BitBlt(target, 0, 0, client.right, client.bottom, dc, 0, 0, SRCCOPY);

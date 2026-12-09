@@ -1,12 +1,13 @@
 #include <winres.h>
 #include "resource.h"
+#include "version.h"
 
 // Ícone do aplicativo (exe, janelas e bandeja).
 IDI_QCLIP ICON "../assets/icons/qlip.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,3,0,0
- PRODUCTVERSION 0,3,0,0
+ FILEVERSION QLIP_VERSION_RC
+ PRODUCTVERSION QLIP_VERSION_RC
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
@@ -17,12 +18,12 @@ BEGIN
     BEGIN
         BLOCK "041604b0"
         BEGIN
-            VALUE "FileDescription", "Qlip - gravador de tela e clipes"
-            VALUE "FileVersion", "0.3.0"
+            VALUE "FileDescription", "Qlip"
+            VALUE "FileVersion", QLIP_VERSION_STR
             VALUE "InternalName", "Qlip"
             VALUE "OriginalFilename", "Qlip.exe"
             VALUE "ProductName", "Qlip"
-            VALUE "ProductVersion", "0.3.0"
+            VALUE "ProductVersion", QLIP_VERSION_STR
         END
     END
     BLOCK "VarFileInfo"

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(Qlip VERSION 0.4.0 LANGUAGES CXX)
+project(Qlip VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,12 +64,18 @@ add_executable(Qlip WIN32
     src/ui/Dropdown.h
     src/ui/OverlayWindow.cpp
     src/ui/OverlayWindow.h
+    src/ui/SoundCues.cpp
+    src/ui/SoundCues.h
     src/ui/ToastWindow.cpp
     src/ui/ToastWindow.h
     src/ui/Theme.cpp
     src/ui/Theme.h
     src/ui/TrayIcon.cpp
     src/ui/TrayIcon.h
+    src/ui/UpdateWindow.cpp
+    src/ui/UpdateWindow.h
+    src/update/Updater.cpp
+    src/update/Updater.h
     src/utils/BoundedQueue.h
     src/utils/Logger.cpp
     src/utils/Logger.h
@@ -78,7 +84,9 @@ add_executable(Qlip WIN32
 
 # FFmpeg LGPL shared mínimo (scripts/build-ffmpeg.sh): headers, import libs e DLLs em third_party/ffmpeg.
 set(QCLIP_FFMPEG_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ffmpeg)
-target_include_directories(Qlip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# Versão do projeto no recurso do exe (Qlip.rc): gerada aqui para não ficar defasada.
+configure_file(src/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/version.h @ONLY)
+target_include_directories(Qlip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR}/generated)
 # SYSTEM: avisos dos headers do FFmpeg não entram no nosso build.
 target_include_directories(Qlip SYSTEM PRIVATE ${QCLIP_FFMPEG_DIR}/include)
 target_link_directories(Qlip PRIVATE ${QCLIP_FFMPEG_DIR}/lib)
@@ -88,7 +96,7 @@ target_link_libraries(Qlip PRIVATE
     nlohmann_json::nlohmann_json
     avcodec avformat avutil
     d3d11 dxgi windowsapp winmm
-    shell32 user32 gdi32 gdiplus ole32 comctl32 uxtheme dwmapi shcore avrt
+    shell32 user32 gdi32 gdiplus ole32 comctl32 uxtheme dwmapi shcore avrt winhttp bcrypt
 )
 
 if(MSVC)

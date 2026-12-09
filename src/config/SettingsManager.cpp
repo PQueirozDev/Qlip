@@ -135,6 +135,12 @@ bool SettingsManager::load() {
         if (validKey(overlay)) settings_.hotkeyOverlay = static_cast<unsigned>(overlay);
 
         settings_.startWithWindows = readOr(j, "startWithWindows", defaults.startWithWindows);
+        settings_.noticeToast = readOr(j, "noticeToast", defaults.noticeToast);
+        settings_.noticeSound = readOr(j, "noticeSound", defaults.noticeSound);
+        settings_.noticeWindows = readOr(j, "noticeWindows", defaults.noticeWindows);
+        settings_.checkUpdates = readOr(j, "checkUpdates", defaults.checkUpdates);
+        settings_.skippedVersion = fromUtf8(readOr<std::string>(j, "skippedVersion", ""));
+        if (settings_.skippedVersion.size() > 32) settings_.skippedVersion.clear();
     } catch (const nlohmann::json::exception&) {
         settings_ = Settings{};
         return false;
@@ -167,6 +173,11 @@ bool SettingsManager::save() const {
         {"hotkeyReplay", settings_.hotkeyReplay},
         {"hotkeyOverlay", settings_.hotkeyOverlay},
         {"startWithWindows", settings_.startWithWindows},
+        {"noticeToast", settings_.noticeToast},
+        {"noticeSound", settings_.noticeSound},
+        {"noticeWindows", settings_.noticeWindows},
+        {"checkUpdates", settings_.checkUpdates},
+        {"skippedVersion", toUtf8(settings_.skippedVersion)},
     };
 
     // Escreve em arquivo temporário e troca no final: evita JSON truncado se o app cair no meio.

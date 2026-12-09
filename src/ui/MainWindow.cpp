@@ -155,6 +155,10 @@ void MainWindow::postRecordingEvent() {
     if (hwnd_) PostMessageW(hwnd_, kMsgRecordingEvent, 0, 0);
 }
 
+void MainWindow::postUpdateEvent() {
+    if (hwnd_) PostMessageW(hwnd_, kMsgUpdateEvent, 0, 0);
+}
+
 void MainWindow::drawBackground(HDC dc, const RECT& client) const {
     FillRect(dc, &client, backgroundBrush_);
     theme::fillRoundRect(dc, kStatusCard, 14, theme::kSurface, theme::kBorder);
@@ -270,6 +274,10 @@ LRESULT MainWindow::handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPa
         case WM_TIMER:
             // Atualiza o cronômetro só quando a janela está visível (sem custo com a janela escondida).
             if (wParam == kTimerId && IsWindowVisible(hwnd) && callbacks_.onTimer) callbacks_.onTimer();
+            return 0;
+
+        case kMsgUpdateEvent:
+            if (callbacks_.onUpdateEvent) callbacks_.onUpdateEvent();
             return 0;
 
         case kMsgRecordingEvent:

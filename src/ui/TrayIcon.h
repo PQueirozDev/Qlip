@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 
 #include <windows.h>
 #include <shellapi.h>
@@ -12,7 +13,10 @@ public:
         std::function<void()> onShow;  // abre o painel (o mesmo do Alt+P)
         std::function<void()> onSettings;
         std::function<void()> onLibrary;
+        std::function<void()> onCheckUpdates;
         std::function<void()> onExit;
+        // Clique na notificação do Windows mostrada por notify().
+        std::function<void()> onNotificationClicked;
     };
 
     explicit TrayIcon(Callbacks callbacks);
@@ -22,6 +26,10 @@ public:
     bool create(HWND owner);
     void remove();
     bool isAdded() const { return added_; }
+
+    // Notificação do Windows (vai para a central de notificações). Sem som: o Qlip toca o próprio, se ligado.
+    // warning: ícone de alerta em vez do ícone do app. Retorna false se o ícone não está na bandeja.
+    bool notify(const std::wstring& title, const std::wstring& text, bool warning);
 
     // Retorna true se a mensagem era do ícone e foi tratada.
     bool handleMessage(LPARAM lParam);

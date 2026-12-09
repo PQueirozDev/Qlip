@@ -107,6 +107,10 @@ private:
     HWND gameAudioCheck_ = nullptr;
     HWND micAudioCheck_ = nullptr;
     HWND startupCheck_ = nullptr;
+    HWND updatesCheck_ = nullptr;
+    HWND noticeToastCheck_ = nullptr;
+    HWND noticeSoundCheck_ = nullptr;
+    HWND noticeWindowsCheck_ = nullptr;
     HWND gameVolume_ = nullptr;
     HWND micVolume_ = nullptr;
     HWND gameVolumeLabel_ = nullptr;

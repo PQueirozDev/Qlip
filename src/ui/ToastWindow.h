@@ -11,8 +11,9 @@ public:
     explicit ToastWindow(HINSTANCE instance);
     ~ToastWindow();
 
-    // Mostra (ou troca) o aviso por alguns segundos. dot: cor da bolinha à esquerda.
-    void show(const std::wstring& text, COLORREF dot);
+    // Mostra (ou troca) o aviso por durationMs. detail: segunda linha opcional, mais discreta (ex.: nome do arquivo).
+    // dot: cor da bolinha à esquerda.
+    void show(const std::wstring& text, const std::wstring& detail, COLORREF dot, UINT durationMs = 2800);
     void hide();
 
 private:
@@ -24,8 +25,10 @@ private:
     HINSTANCE instance_;
     HWND hwnd_ = nullptr;
     HFONT font_ = nullptr;
+    HFONT detailFont_ = nullptr;
     int fontDpi_ = 0;
     int dpi_ = 96;
     std::wstring text_;
+    std::wstring detail_;
     COLORREF dot_ = 0;
 };
