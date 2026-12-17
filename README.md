@@ -10,10 +10,10 @@ enquanto um jogo roda. Alternativa minimalista ao OBS e ao ShadowPlay. Open sour
 
 - **Gravação contínua** (F9): tela inteira (qualquer monitor, escolhido nas configurações) ou só o jogo
   (janela em primeiro plano).
-  H.264 por NVENC, saída com FPS constante (30/60/120), resolução original, 1080p ou 720p, 4 níveis de qualidade.
+  H.264 pelo encoder de hardware da placa (NVENC, AMF ou Media Foundation) ou pela CPU, saída com FPS constante (30/60/120), resolução original, 1080p ou 720p, 4 níveis de qualidade.
 - **Replay instantâneo** (F10 liga/desliga, F8 salva): mantém os últimos 15/30/60/120 s em memória como pacotes
   já codificados (nunca frames brutos) e salva o clipe em MP4, começando em keyframe. Roda junto com a gravação;
-  com as mesmas configurações de vídeo e áudio, os dois usam uma única captura e uma única sessão do NVENC.
+  com as mesmas configurações de vídeo e áudio, os dois usam uma única captura e uma única sessão do encoder.
 - **Áudio**: som do sistema (WASAPI loopback) e microfone (padrão do Windows ou um escolhido), cada um com volume
   próprio, mixados em AAC e sincronizados com o vídeo pelo mesmo relógio (QPC). Cada fonte é gravada como um fluxo
   contínuo; o relógio só corrige a deriva do dispositivo (1 amostra por vez). Se o dispositivo for desconectado
@@ -51,7 +51,13 @@ Gravações vão para `Vídeos\Qlip`; clipes, para `Vídeos\Qlip\Clipes`. Log em
 ## Requisitos
 
 - Windows 10 2004+ ou Windows 11 (Windows Graphics Capture).
-- GPU NVIDIA com NVENC e driver atualizado. Testado na RTX 2060 (H.264; AV1 não é usado).
+- Qualquer PC: o Qlip testa os encoders H.264 nesta ordem e usa o primeiro que funciona:
+  1. NVENC (placas NVIDIA, driver 531+). Testado na RTX 2060.
+  2. AMF (placas AMD).
+  3. Media Foundation por hardware (Intel e outras placas com encoder de vídeo).
+  4. Media Foundation por software (encoder H.264 do Windows, na CPU): PC sem placa de vídeo.
+     Sem processador de vídeo do D3D11, a conversão de cor e a escala também vão para a CPU.
+  O encoder escolhido fica no log. `QLIP_ENCODER=nvenc|amf|mf|mfsw` força um deles (para testes).
 
 ## Compilar
 
@@ -65,7 +71,7 @@ cmake --build build --config Release
 ```
 
 O primeiro comando baixa o código do FFmpeg e compila uma build **LGPL shared mínima** em `third_party/ffmpeg`
-(que não fica no repositório): só o encoder `h264_nvenc` (com entrada D3D11), o AAC, o muxer MP4 e os demuxers
+(que não fica no repositório): só os encoders `h264_nvenc`, `h264_amf` e `h264_mf` (com entrada D3D11), o AAC, o muxer MP4 e os demuxers
 MP4/Matroska. São 3 DLLs com ~3 MB no total, contra ~120 MB da build completa. Leva alguns minutos.
 Alternativa sem MinGW: `pwsh scripts/fetch-ffmpeg.ps1` baixa a build completa pronta (funciona igual, só pesa mais;
 o script de distribuição recusa essa build).

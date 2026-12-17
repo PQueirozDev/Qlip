@@ -384,7 +384,7 @@ std::shared_ptr<CapturePipeline> Application::acquirePipeline(const CapturePipel
                                                               const std::shared_ptr<CapturePipeline>& other,
                                                               std::wstring* error) {
     reapPipelines();
-    // Mesmo vídeo, áudio e alvo do pipeline já ativo: compartilha (uma sessão de captura e de NVENC só).
+    // Mesmo vídeo, áudio e alvo do pipeline já ativo: compartilha (uma sessão de captura e de encoder só).
     // No modo "só o jogo", só se o jogo em primeiro plano ainda for a janela que ele captura.
     if (other && other->isRunning() && other->options().sameOutput(options) &&
         (!options.captureWindow || other->targetWindow() == CapturePipeline::findTargetWindow(options.excludeWindow))) {
@@ -676,7 +676,7 @@ void Application::handleRecordingEvent() {
     }
 
     for (const auto& [pipeline, reason] : pipelineFatal) {
-        // A captura parou sozinha (tela ou janela sumiu, falha do NVENC): encerra quem a usava.
+        // A captura parou sozinha (tela ou janela sumiu, falha do encoder): encerra quem a usava.
         if (pipeline && recordPipeline_.get() == pipeline) {
             stopRecording();
             notify({L"Gravação interrompida", reason + L" O que já foi gravado foi salvo.", Notice::Tone::Warning, sounds::Cue::Error, true});

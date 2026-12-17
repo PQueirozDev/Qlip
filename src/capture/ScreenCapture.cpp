@@ -60,11 +60,28 @@ bool ScreenCapture::startInternal(HMONITOR monitor, HWND window, int maxFps, int
     }
 
     // Dispositivo D3D11 com BGRA (interoperabilidade com WinRT) e vídeo (conversão BGRA -> NV12 na GPU).
-    UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT;
-    HRESULT hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, flags, nullptr, 0,
-                                   D3D11_SDK_VERSION, &device_, nullptr, &context_);
-    if (FAILED(hr)) return fail(L"GPU indisponível para captura (D3D11CreateDevice falhou).");
-    // O contexto é usado pela captura, pelo encoder e pelo NVENC (via FFmpeg): o próprio D3D também serializa.
+    // Sem suporte a vídeo, tenta sem ele; sem GPU utilizável, usa o WARP (rasterizador de software do Windows).
+    // Nesses casos o encoder converte as cores na CPU.
+    const UINT videoFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT;
+    const struct {
+        D3D_DRIVER_TYPE type;
+        UINT flags;
+    } attempts[] = {
+        {D3D_DRIVER_TYPE_HARDWARE, videoFlags},
+        {D3D_DRIVER_TYPE_HARDWARE, D3D11_CREATE_DEVICE_BGRA_SUPPORT},
+        {D3D_DRIVER_TYPE_WARP, videoFlags},
+        {D3D_DRIVER_TYPE_WARP, D3D11_CREATE_DEVICE_BGRA_SUPPORT},
+    };
+    HRESULT hr = E_FAIL;
+    for (const auto& attempt : attempts) {
+        device_.Reset();
+        context_.Reset();
+        hr = D3D11CreateDevice(nullptr, attempt.type, nullptr, attempt.flags, nullptr, 0, D3D11_SDK_VERSION, &device_,
+                               nullptr, &context_);
+        if (SUCCEEDED(hr)) break;
+    }
+    if (FAILED(hr)) return fail(L"Não foi possível iniciar o Direct3D 11 para a captura (D3D11CreateDevice falhou).");
+    // O contexto é usado pela captura, pela conversão de cor e pelo encoder de vídeo (via FFmpeg): o próprio D3D também serializa.
     ComPtr<ID3D10Multithread> multithread;
     if (SUCCEEDED(context_.As(&multithread))) multithread->SetMultithreadProtected(TRUE);
 

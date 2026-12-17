@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Compila um FFmpeg LGPL mínimo para o Qlip: só o que o app usa.
-#   - encoders: h264_nvenc (entrada D3D11, zero-copy) e aac
+#   - encoders de vídeo, tentados nesta ordem pelo app: h264_nvenc (NVIDIA), h264_amf (AMD) e h264_mf
+#     (Media Foundation: encoder de hardware da Intel/outras placas, ou o de software do Windows sem placa)
+#   - encoder de áudio aac
 #   - muxer mp4/mov; demuxers mov (gravação temporária) e matroska (temporários de versões antigas)
 #   - sem avfilter, avdevice, swscale, swresample, rede ou programas
 # Resultado em third_party/ffmpeg (headers, DLLs, .dll.a e .lib para o MSVC).
@@ -14,6 +16,8 @@ set -euo pipefail
 FFMPEG_VERSION="9.0.2"
 # SDK 12.1 do NVENC: funciona com drivers NVIDIA 531+ (versões mais novas do header exigiriam drivers mais novos).
 NVHEADERS_TAG="n12.1.14.0"
+# Headers do AMF (só .h; o runtime vem no driver da AMD). 1.5.2 é o mínimo que o FFmpeg 9 aceita.
+AMF_TAG="v1.5.2"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$ROOT/third_party/ffmpeg-build"
@@ -36,6 +40,16 @@ if [ ! -d "nv-codec-headers" ]; then
     curl -fL --retry 3 -o nv.tar.gz "https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/$NVHEADERS_TAG.tar.gz"
     mkdir -p nv-codec-headers
     tar -xzf nv.tar.gz -C nv-codec-headers --strip-components=1
+fi
+
+if [ ! -d "amf-headers/AMF" ]; then
+    echo "Baixando headers do AMF $AMF_TAG"
+    rm -rf amf-src amf-headers
+    git clone -q --depth 1 --filter=blob:none --sparse -b "$AMF_TAG" https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git amf-src
+    git -C amf-src sparse-checkout set amf/public/include
+    mkdir -p amf-headers
+    cp -r amf-src/amf/public/include amf-headers/AMF
+    rm -rf amf-src
 fi
 
 # Os headers do NVENC são só .h: instalados num prefixo local, achados por um pkg-config mínimo
@@ -73,13 +87,14 @@ if [ ! -f ffbuild/config.mak ] || [ "${RECONFIGURE:-0}" = "1" ]; then
         --disable-avdevice --disable-avfilter --disable-swscale --disable-swresample \
         --disable-network --disable-autodetect --disable-everything \
         --enable-w32threads \
-        --enable-d3d11va --enable-ffnvcodec --enable-nvenc \
-        --enable-encoder=h264_nvenc,aac \
+        --enable-d3d11va --enable-ffnvcodec --enable-nvenc --enable-amf --enable-mediafoundation \
+        --enable-encoder=h264_nvenc,h264_amf,h264_mf,aac \
         --enable-muxer=mp4,mov \
         --enable-demuxer=mov,matroska \
         --enable-parser=h264,aac \
         --enable-protocol=file \
         --pkg-config="$WORK/bin/pkg-config" \
+        --extra-cflags="-I$WORK/amf-headers" \
         --extra-ldflags="-static-libgcc -static"
 fi
 

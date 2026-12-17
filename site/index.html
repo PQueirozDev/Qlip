@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Qlip</title>
-  <meta name="description" content="Qlip é um gravador de tela e de clipes instantâneos para Windows, nativo e open source. NVENC, replay em memória, áudio do jogo e do microfone, leve o bastante para rodar junto com o jogo." />
+  <meta name="description" content="Qlip é um gravador de tela e de clipes instantâneos para Windows, nativo e open source. Funciona com placa NVIDIA, AMD, Intel ou sem placa de vídeo, replay em memória, áudio do jogo e do microfone, leve o bastante para rodar junto com o jogo." />
   <meta property="og:title" content="Qlip: grave a tela e salve clipes sem pesar no jogo" />
-  <meta property="og:description" content="Gravador nativo para Windows com NVENC, replay instantâneo (F8) e áudio sincronizado. Open source, sem conta e sem nuvem." />
+  <meta property="og:description" content="Gravador nativo para Windows, com qualquer placa de vídeo (ou nenhuma), replay instantâneo (F8) e áudio sincronizado. Open source, sem conta e sem nuvem." />
   <meta property="og:image" content="https://qlipapp.pqueirozdev.com.br/assets/og-cover.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://qlipapp.pqueirozdev.com.br/" />
@@ -51,7 +51,7 @@
         <span class="brk"></span>
         <div class="stage">
           <div class="text-col">
-            <p class="kicker"><span class="dot"></span> v<span data-version>0.4.0</span> · open source · Windows</p>
+            <p class="kicker"><span class="dot"></span> v<span data-version>0.6.0</span> · open source · Windows</p>
             <h1 class="word word-back">QLIP</h1>
           </div>
           <figure class="hero-app">
@@ -107,7 +107,7 @@
           <article class="cell">
             <p class="ck"><span class="i">●</span> gravação</p>
             <h3>Gravação contínua</h3>
-            <p class="cp">F9 grava e para. H.264 pelo NVENC, 30, 60 ou 120 FPS constantes, resolução original, 1080p ou 720p, quatro níveis de qualidade.</p>
+            <p class="cp">F9 grava e para. H.264 pelo encoder da sua placa (NVIDIA, AMD ou Intel) ou pela CPU, 30, 60 ou 120 FPS constantes, resolução original, 1080p ou 720p, quatro níveis de qualidade.</p>
             <div class="mock">
               <div class="m-rec"><span class="rec-dot"></span><b class="mono">00:12:48</b><span class="pill">1080p60</span><span class="pill">12 Mbps</span></div>
             </div>
@@ -221,9 +221,9 @@
         <div class="code-copy">
           <p class="eyebrow">código aberto</p>
           <h2>Leia, compile, mude.</h2>
-          <p class="sub">O Qlip é open source sob a licença MIT. C++20 nativo, sem Electron e sem servidor local: captura pela GPU, encode pelo NVENC e escrita em disco em threads separadas.</p>
+          <p class="sub">O Qlip é open source sob a licença MIT. C++20 nativo, sem Electron e sem servidor local: captura pela GPU, encode pelo encoder da placa (NVENC, AMF ou Media Foundation) e escrita em disco em threads separadas.</p>
           <ul class="stack mono">
-            <li>C++20</li><li>Win32</li><li>Windows Graphics Capture</li><li>NVENC</li><li>FFmpeg (LGPL)</li><li>WASAPI</li><li>Direct3D 11</li><li>CMake</li>
+            <li>C++20</li><li>Win32</li><li>Windows Graphics Capture</li><li>NVENC</li><li>AMF</li><li>Media Foundation</li><li>FFmpeg (LGPL)</li><li>WASAPI</li><li>Direct3D 11</li><li>CMake</li>
           </ul>
           <p class="sub small">Achou um bug ou tem uma ideia? Abra uma issue ou mande um pull request.</p>
         </div>
@@ -242,9 +242,9 @@ cmake --build build --config Release</pre>
       <section id="download" class="section dl-sec">
         <span class="brk"></span>
         <img class="dl-icon" src="assets/icon.png" width="112" height="112" alt="" />
-        <p class="eyebrow">download · v<span data-version>0.4.0</span></p>
+        <p class="eyebrow">download · v<span data-version>0.6.0</span></p>
         <h2 class="dl-title">Pronto pra gravar.</h2>
-        <p class="sub">Para Windows 10 e 11 (x64). O instalador não pede administrador e cria os atalhos; a versão portátil é só extrair o zip e abrir o <code>Qlip.exe</code>. Precisa de uma placa NVIDIA com NVENC.</p>
+        <p class="sub">Para Windows 10 e 11 (x64). O instalador não pede administrador e cria os atalhos; a versão portátil é só extrair o zip e abrir o <code>Qlip.exe</code>. Funciona com placa NVIDIA, AMD ou Intel, e até sem placa de vídeo: o Qlip escolhe sozinho o melhor encoder do PC. Sem placa, o vídeo é codificado pela CPU, que trabalha mais.</p>
         <div class="dl-btns">
           <a class="btn big" data-link="setup" href="#">Baixar instalador <span class="mono">.exe</span></a>
           <a class="btn-ghost big" data-link="download" href="#">Versão portátil <span class="mono">.zip</span></a>

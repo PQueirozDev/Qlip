@@ -336,13 +336,13 @@ void CapturePipeline::encoderLoop() {
     auto emit = [&](int64_t tickTicks) {
         if (failed_) return;
         const int64_t pts = std::max<int64_t>(0, (tickTicks - startTicks_) * 1000000 / frequency_);
-        // Conversão na GPU com o contexto travado; o envio ao NVENC fica fora do lock.
+        // Conversão com o contexto travado; o envio ao encoder fica fora do lock.
         // O slot não é liberado: o frame segurado será repetido nos próximos ticks.
         const bool converted = capture_.useSlot(held.slot, [&](ID3D11Texture2D* texture) {
             return encoder_.convert(texture, static_cast<int>(held.width), static_cast<int>(held.height));
         });
         const bool ok = converted && encoder_.encodeConverted(pts, sink);
-        if (!ok && !failed_) fail(L"Falha ao codificar o vídeo com NVENC.");
+        if (!ok && !failed_) fail(L"Falha ao codificar o vídeo.");
     };
 
     for (;;) {
@@ -362,7 +362,7 @@ void CapturePipeline::encoderLoop() {
             }
             if (haveHeld) emit(nextTick);
             nextTick += frameIntervalTicks_;
-            // Atraso curto (ex.: o primeiro encode do NVENC, que inicializa o encoder) é recuperado emitindo os
+            // Atraso curto (ex.: o primeiro encode, que inicializa o encoder) é recuperado emitindo os
             // ticks em sequência, com o frame repetido: a linha do tempo de 60 fps não ganha buraco.
             // Só reancora se o atraso passar de 1 s (ex.: PC suspenso), para não gerar uma rajada enorme.
             if (nextTick < now - frequency_) nextTick = now;
